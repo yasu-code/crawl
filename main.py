@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 from crawl4ai import AsyncWebCrawler, CrawlerRunConfig
 from crawl4ai.deep_crawling import BFSDeepCrawlStrategy
+from crawl4ai.deep_crawling.filters import FilterChain, URLPatternFilter
 
 def sanitize_filename(url: str) -> str:
     """URLをファイル名として安全な形式に変換する"""
@@ -16,9 +17,14 @@ async def main():
     output_dir = Path("output")
     output_dir.mkdir(exist_ok=True)
 
+    url_filter = FilterChain([
+        URLPatternFilter(patterns=["*filter_string*"])
+    ])
+
     strategy = BFSDeepCrawlStrategy(
-        max_depth=2, 
-        max_pages=10
+        max_depth=5,
+        max_pages=100,
+        filter_chain=url_filter
     )
 
     config = CrawlerRunConfig(
@@ -28,7 +34,7 @@ async def main():
 
     async with AsyncWebCrawler() as crawler:
         print("🚀 クロールと保存を開始...")
-        results = await crawler.arun(url="", config=config)
+        results = await crawler.arun(url="https://www.test/index.html", config=config)
         
         for i, result in enumerate(results):
             if result.success:
